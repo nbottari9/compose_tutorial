@@ -1,0 +1,27 @@
+services:
+  backend:
+    build: ./backend
+    container_name: tutorial-backend
+    restart: on-failure
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      SQLITE_DB: /app/data/database.db
+      ORIGIN: "http://frontend:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl http://localhost:8000/health"]
+      interval: 5s
+      timeout: 20s
+      retries: 5
+  
+  frontend:
+    build: ./frontend
+    container_name: tutorial-frontend
+    restart: on-failure
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
